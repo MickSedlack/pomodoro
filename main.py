@@ -12,11 +12,14 @@ SHORT_BREAK_MIN = 300
 LONG_BREAK_MIN = 1500
 REPS = 0
 PAUSE = FALSE
+COUNTDOWN_ACTIVE = FALSE
 timer = None
 # ---------------------------- TIMER RESET ------------------------------- #
 
 
 def reset_timer():
+    global  COUNTDOWN_ACTIVE
+    COUNTDOWN_ACTIVE = FALSE
     window.after_cancel(timer)
     l_check.config(text="")
     l_timer.config(text="Timer")
@@ -26,18 +29,20 @@ def reset_timer():
 
 
 def start_timer():
-    global REPS
-    REPS += 1
-    #countdown(COUNTDOWN_LIST[REPS]*60)
-    if REPS % 8 == 0:
-        countdown(LONG_BREAK_MIN)
-        l_timer.config(text="Break",foreground=RED)
-    elif REPS % 2 == 0:
-        countdown(SHORT_BREAK_MIN)
-        l_timer.config(text="Break",foreground=PINK)
-    else:
-        countdown(WORK_MIN)
-        l_timer.config(text="Work",foreground=GREEN)
+    global REPS, COUNTDOWN_ACTIVE
+    if (not COUNTDOWN_ACTIVE):
+        REPS += 1
+        #countdown(COUNTDOWN_LIST[REPS]*60)
+        COUNTDOWN_ACTIVE = TRUE
+        if REPS % 8 == 0:
+            countdown(LONG_BREAK_MIN)
+            l_timer.config(text="Break",foreground=RED)
+        elif REPS % 2 == 0:
+            countdown(SHORT_BREAK_MIN)
+            l_timer.config(text="Break",foreground=PINK)
+        else:
+            countdown(WORK_MIN)
+            l_timer.config(text="Work",foreground=GREEN)
 # ---------------------------- PAUSE MECHANISM ------------------------------- #
 def pause_timer():
     global PAUSE
@@ -61,6 +66,8 @@ def countdown(count):
         if count > 0:
             timer = window.after(1000, countdown, count - 1)
         else:
+            global COUNTDOWN_ACTIVE
+            COUNTDOWN_ACTIVE = FALSE
             x = ""
             l_check.config(text=x + "✓" * math.floor(REPS / 2))
             start_timer()
