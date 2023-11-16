@@ -11,6 +11,7 @@ WORK_MIN = 1500
 SHORT_BREAK_MIN = 300
 LONG_BREAK_MIN = 1500
 REPS = 0
+PAUSE = FALSE
 timer = None
 # ---------------------------- TIMER RESET ------------------------------- #
 
@@ -37,8 +38,13 @@ def start_timer():
     else:
         countdown(WORK_MIN)
         l_timer.config(text="Work",foreground=GREEN)
-# ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
+# ---------------------------- PAUSE MECHANISM ------------------------------- #
+def pause_timer():
+    global PAUSE
+    PAUSE = not PAUSE
+    
 
+# ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
 
 def countdown(count):
     count_min = math.floor(count/60)
@@ -48,13 +54,16 @@ def countdown(count):
     if count_min < 10:
         count_min = f"0{count_min}"
     canvas.itemconfig(timer_text, text=f"{count_min}:{count_sec}")
-    if count > 0:
+    if (PAUSE):
         global timer
-        timer = window.after(1000, countdown, count - 1)
+        timer = window.after(1000, countdown, count)
     else:
-        x = ""
-        l_check.config(text=x + "✓" * math.floor(REPS / 2))
-        start_timer()
+        if count > 0:
+            timer = window.after(1000, countdown, count - 1)
+        else:
+            x = ""
+            l_check.config(text=x + "✓" * math.floor(REPS / 2))
+            start_timer()
 
 # ---------------------------- UI SETUP ------------------------------- #
 window = Tk()
@@ -77,6 +86,9 @@ l_check.grid(column=1,row=3)
 
 button_start = Button(text="Start",highlightthickness=0,command=start_timer)
 button_start.grid(column=0,row=2)
+
+button_start = Button(text="Pause",highlightthickness=0,command=pause_timer)
+button_start.grid(column=1,row=2)
 
 button_reset = Button(text="Reset",highlightthickness=0,command=reset_timer)
 button_reset.grid(column=2,row=2)
