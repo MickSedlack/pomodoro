@@ -45,8 +45,12 @@ def start_timer():
             l_timer.config(text="Work",foreground=GREEN)
 # ---------------------------- PAUSE MECHANISM ------------------------------- #
 def pause_timer():
-    global PAUSE
+    global PAUSE, COUNTDOWN_ACTIVE
     PAUSE = not PAUSE
+    COUNTDOWN_ACTIVE = TRUE
+    match PAUSE:
+        case 1:button_pause.config(text="Resume")
+        case 0:button_pause.config(text="Pause")
     
 
 # ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
@@ -94,8 +98,8 @@ l_check.grid(column=1,row=3)
 button_start = Button(text="Start",highlightthickness=0,command=start_timer)
 button_start.grid(column=0,row=2)
 
-button_start = Button(text="Pause",highlightthickness=0,command=pause_timer)
-button_start.grid(column=1,row=2)
+button_pause = Button(text="Pause",highlightthickness=0,command=pause_timer)
+button_pause.grid(column=1,row=2)
 
 button_reset = Button(text="Reset",highlightthickness=0,command=reset_timer)
 button_reset.grid(column=2,row=2)
