@@ -10,16 +10,16 @@ FONT_NAME = "Courier"
 WORK_MIN = 1500
 SHORT_BREAK_MIN = 300
 LONG_BREAK_MIN = 1500
+# ---------------------------- GLOBALS ------------------------------- #
 REPS = 0
-PAUSE = FALSE
-COUNTDOWN_ACTIVE = FALSE
+PAUSE = TRUE
+COUNTDOWN_ACTIVE = FALSE #allows only one timer loop to be active 
 timer = None
 # ---------------------------- TIMER RESET ------------------------------- #
-
-
 def reset_timer():
-    global  COUNTDOWN_ACTIVE
+    global  COUNTDOWN_ACTIVE, PAUSE
     COUNTDOWN_ACTIVE = FALSE
+    PAUSE = TRUE
     window.after_cancel(timer)
     l_check.config(text="")
     l_timer.config(text="Timer")
@@ -49,8 +49,8 @@ def pause_timer():
     PAUSE = not PAUSE
     COUNTDOWN_ACTIVE = TRUE
     match PAUSE:
-        case 1:button_pause.config(text="Resume")
-        case 0:button_pause.config(text="Pause")
+        case 0:button_pause.config(text="Resume")
+        case 1:button_pause.config(text="Pause")
     
 
 # ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
@@ -63,18 +63,15 @@ def countdown(count):
     if count_min < 10:
         count_min = f"0{count_min}"
     canvas.itemconfig(timer_text, text=f"{count_min}:{count_sec}")
-    if (PAUSE):
-        global timer
-        timer = window.after(1000, countdown, count)
+    global timer, PAUSE
+    if count > 0:
+        timer = window.after(1000, countdown, count - int(PAUSE))
     else:
-        if count > 0:
-            timer = window.after(1000, countdown, count - 1)
-        else:
-            global COUNTDOWN_ACTIVE
-            COUNTDOWN_ACTIVE = FALSE
-            x = ""
-            l_check.config(text=x + "✓" * math.floor(REPS / 2))
-            start_timer()
+        global COUNTDOWN_ACTIVE
+        COUNTDOWN_ACTIVE = FALSE
+        x = ""
+        l_check.config(text=x + "✓" * math.floor(REPS / 2))
+        start_timer()
 
 # ---------------------------- UI SETUP ------------------------------- #
 window = Tk()
