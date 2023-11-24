@@ -1,5 +1,6 @@
 from tkinter import *
 import math
+import winsound
 
 # ---------------------------- CONSTANTS ------------------------------- #
 PINK = "#e2979c"
@@ -69,6 +70,9 @@ def countdown(count):
     else:
         global COUNTDOWN_ACTIVE
         COUNTDOWN_ACTIVE = FALSE
+        for x in range(REPS):
+            winsound.Beep(4500,5)
+            winsound.Beep(1000,5)
         x = ""
         l_check.config(text=x + "✓" * math.floor(REPS / 2))
         start_timer()
@@ -100,6 +104,5 @@ button_pause.grid(column=1,row=2)
 
 button_reset = Button(text="Reset",highlightthickness=0,command=reset_timer)
 button_reset.grid(column=2,row=2)
-
 
 window.mainloop()
