@@ -3,9 +3,9 @@ import math
 import winsound
 
 # ---------------------------- CONSTANTS ------------------------------- #
-PINK = "#e2979c"
-RED = "#e7305b"
-GREEN = "#9bdeac"
+PINK = "#fcc0cb"
+RED = "#ff0000"
+GREEN = "#008000"
 YELLOW = "#f7f5dd"
 FONT_NAME = "Courier"
 WORK_MIN = 1500
@@ -22,13 +22,12 @@ def reset_timer():
     COUNTDOWN_ACTIVE = FALSE
     PAUSE = TRUE
     window.after_cancel(timer)
-    l_check.config(text="")
+    
+    canvas.itemconfig(l_check, text="")
     l_timer.config(text="Timer")
     canvas.itemconfig(timer_text, text="00:00")
 
 # ---------------------------- TIMER MECHANISM ------------------------------- #
-
-
 def start_timer():
     global REPS, COUNTDOWN_ACTIVE
     if (not COUNTDOWN_ACTIVE):
@@ -37,26 +36,28 @@ def start_timer():
         COUNTDOWN_ACTIVE = TRUE
         if REPS % 8 == 0:
             countdown(LONG_BREAK_MIN)
-            l_timer.config(text="Break",foreground=RED)
+            colorchange("RED","red","Break")
         elif REPS % 2 == 0:
             countdown(SHORT_BREAK_MIN)
-            l_timer.config(text="Break",foreground=PINK)
+            colorchange("PINK","pink","Break")
         else:
             countdown(WORK_MIN)
-            l_timer.config(text="Work",foreground=GREEN)
+            colorchange("GREEN","green","Work")
+
 # ---------------------------- PAUSE MECHANISM ------------------------------- #
 def pause_timer():
     global PAUSE, COUNTDOWN_ACTIVE
+    
     PAUSE = not PAUSE
     COUNTDOWN_ACTIVE = TRUE
     match PAUSE:
         case 0:button_pause.config(text="Resume")
         case 1:button_pause.config(text="Pause")
-    
 
 # ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
 
 def countdown(count):
+    global timer, COUNTDOWN_ACTIVE
     count_min = math.floor(count/60)
     count_sec = count % 60
     if count_sec < 10:
@@ -64,37 +65,54 @@ def countdown(count):
     if count_min < 10:
         count_min = f"0{count_min}"
     canvas.itemconfig(timer_text, text=f"{count_min}:{count_sec}")
-    global timer, PAUSE
+    
     if count > 0:
+        change_ticker(count)
         timer = window.after(1000, countdown, count - int(PAUSE))
     else:
-        global COUNTDOWN_ACTIVE
         COUNTDOWN_ACTIVE = FALSE
-        for x in range(REPS):
+        for x in range(REPS*2):
             winsound.Beep(4500,5)
             winsound.Beep(1000,5)
-        x = ""
-        l_check.config(text=x + "✓" * math.floor(REPS / 2))
+        x = "✓" * math.floor(REPS / 2)
+        canvas.itemconfig(l_check, text = x)
+        
         start_timer()
 
+# ---------------------------- TICKER MECHANISM ------------------------------- #
+
+def change_ticker(count):
+    bool_count = (count % 4)
+    clocks = ["◵", "◶", "◷", "◴"]
+    canvas.itemconfig(l_ticker, text =clocks[bool_count])
+  
+  # ---------------------------- TEXT & COLOR CHANGE MECHANISM ------------------------------- #
+
+def colorchange(color1, color2, name):
+    l_timer.config(text=name,foreground=color1)
+    canvas.itemconfig(timer_text, fill = color2)
+    canvas.itemconfig(l_ticker, fill = color2)
+    canvas.itemconfig(l_check, fill = color2)
+
 # ---------------------------- UI SETUP ------------------------------- #
+
+
+
 window = Tk()
 window.title("Pomodoro")
-window.config(padx=50, pady=25, bg=YELLOW)
+window.config(padx=10, pady=10, bg=YELLOW)
 
-canvas = Canvas(width=200, height=224,bg=YELLOW,highlightthickness=0)
-tomato_img = PhotoImage(file="tomato.png")
-canvas.create_image(102,115,image=tomato_img)
-timer_text = canvas.create_text(102, 125, text="00:00", fill="white", font=(FONT_NAME, 35, "bold"))
+canvas = Canvas(width=150, height=100,bg=YELLOW,highlightthickness=0)
+timer_text = canvas.create_text(75, 30, text="00:00", fill="green", font=(FONT_NAME, 35, "bold"))
 canvas.grid(column=1,row=1)
+
+l_ticker = canvas.create_text(75,80, text = "◴", fill = "green",font=(FONT_NAME,20,"bold"))
+l_check = canvas.create_text(75,8, text = "", fill = "green",font=(FONT_NAME,15,"bold"))
 
 l_timer = Label()
 l_timer.config(text="Timer",font=(FONT_NAME,35,"bold"),bg=YELLOW,foreground=GREEN)
 l_timer.grid(column=1,row=0)
 
-l_check = Label()
-l_check.config(text="",font=(FONT_NAME,12,"bold"),bg=YELLOW,foreground=GREEN)
-l_check.grid(column=1,row=3)
 
 button_start = Button(text="Start",highlightthickness=0,command=start_timer)
 button_start.grid(column=0,row=2)
