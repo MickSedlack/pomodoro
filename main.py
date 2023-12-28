@@ -1,6 +1,6 @@
 from tkinter import *
 import math
-import simpleaudio as sa
+import winsound
 
 # ---------------------------- CONSTANTS ------------------------------- #
 PINK = "#fcc0cb"
@@ -16,7 +16,6 @@ REPS = 0
 PAUSE = TRUE
 COUNTDOWN_ACTIVE = FALSE #allows only one timer loop to be active 
 timer = None
-wave_obj = sa.WaveObject.from_wave_file("testwavout.wav")
 # ---------------------------- TIMER RESET ------------------------------- #
 def reset_timer():
     global  COUNTDOWN_ACTIVE, PAUSE
@@ -31,8 +30,6 @@ def reset_timer():
 # ---------------------------- TIMER MECHANISM ------------------------------- #
 def start_timer():
     global REPS, COUNTDOWN_ACTIVE
-    play_obj = wave_obj.play()
-    play_obj.wait_done()
     if (not COUNTDOWN_ACTIVE):
         REPS += 1
         #countdown(COUNTDOWN_LIST[REPS]*60)
@@ -74,14 +71,11 @@ def countdown(count):
         timer = window.after(1000, countdown, count - int(PAUSE))
     else:
         COUNTDOWN_ACTIVE = FALSE
-        play_obj = wave_obj.play()
-        play_obj.wait_done()
-        x = math.floor(REPS / 2)
-        if (x > 7):
-            newtext = f'✓ {x}'
-        else:
-            newtext = "✓" * x
-        canvas.itemconfig(l_check, text = newtext)
+        for x in range(REPS*2):
+            winsound.Beep(4500,5)
+            winsound.Beep(1000,5)
+        x = "✓" * math.floor(REPS / 2)
+        canvas.itemconfig(l_check, text = x)
         
         start_timer()
 
