@@ -32,10 +32,10 @@ def reset_timer():
 def start_timer():
     global REPS, COUNTDOWN_ACTIVE
     
-    soundout()
+    #when COUNTDOWN_ACTIVE is false, the timer won't retick and duplicate itself
     if (not COUNTDOWN_ACTIVE):
         REPS += 1
-        #countdown(COUNTDOWN_LIST[REPS]*60)
+        soundout()
         COUNTDOWN_ACTIVE = TRUE
         if REPS % 8 == 0:
             countdown(LONG_BREAK_MIN)
@@ -50,12 +50,11 @@ def start_timer():
 # ---------------------------- PAUSE MECHANISM ------------------------------- #
 def pause_timer():
     global PAUSE, COUNTDOWN_ACTIVE
-    
-    PAUSE = not PAUSE
-    COUNTDOWN_ACTIVE = TRUE
-    match PAUSE:
-        case 0:button_pause.config(text="Resume")
-        case 1:button_pause.config(text="Pause")
+    if (COUNTDOWN_ACTIVE):
+        PAUSE = not PAUSE
+        match PAUSE:
+            case 0:button_pause.config(text="Resume")
+            case 1:button_pause.config(text="Pause")
 
 # ---------------------------- COUNTDOWN MECHANISM ------------------------------- #
 
