@@ -11,6 +11,7 @@ FONT_NAME = "Courier"
 WORK_MIN = 1500
 SHORT_BREAK_MIN = 300
 LONG_BREAK_MIN = 1500
+CHECKMARKSOUND = "checkmark.wav"
 # ---------------------------- GLOBALS ------------------------------- #
 REPS = 0
 PAUSE = TRUE
@@ -30,6 +31,8 @@ def reset_timer():
 # ---------------------------- TIMER MECHANISM ------------------------------- #
 def start_timer():
     global REPS, COUNTDOWN_ACTIVE
+    
+    soundout()
     if (not COUNTDOWN_ACTIVE):
         REPS += 1
         #countdown(COUNTDOWN_LIST[REPS]*60)
@@ -71,13 +74,24 @@ def countdown(count):
         timer = window.after(1000, countdown, count - int(PAUSE))
     else:
         COUNTDOWN_ACTIVE = FALSE
-        for x in range(REPS*2):
-            winsound.Beep(4500,5)
-            winsound.Beep(1000,5)
-        x = "✓" * math.floor(REPS / 2)
-        canvas.itemconfig(l_check, text = x)
+        soundout()
+        x = math.floor(REPS / 2)
+        if (x > 7):
+            newtext = f'✓ {x}'
+        else:
+            newtext = "✓" * x
+        canvas.itemconfig(l_check, text = newtext)
         
         start_timer()
+
+# ---------------------------- SHIFT CHANGE SOUND ALERT MECHANISM ------------------------------- #
+
+def soundout():
+    winsound.PlaySound(CHECKMARKSOUND, winsound.SND_FILENAME)
+    for x in range(2):
+        winsound.PlaySound(CHECKMARKSOUND, winsound.SND_FILENAME)
+        winsound.Beep(1000+REPS*200,5)
+
 
 # ---------------------------- TICKER MECHANISM ------------------------------- #
 
