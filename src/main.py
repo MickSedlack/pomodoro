@@ -113,6 +113,7 @@ def colorchange(color1, color2, name):
 
 window = Tk()
 window.title("Pomodoro")
+window.iconbitmap("temptation.ico")
 window.config(padx=10, pady=10, bg=YELLOW)
 
 canvas = Canvas(width=150, height=100,bg=YELLOW,highlightthickness=0)
