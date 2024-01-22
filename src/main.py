@@ -69,6 +69,8 @@ def countdown(count):
     canvas.itemconfig(timer_text, text=f"{count_min}:{count_sec}")
     
     if count > 0:
+        if count % 300 == 0:
+            soundout()
         change_ticker(count)
         timer = window.after(1000, countdown, count - int(PAUSE))
     else:
